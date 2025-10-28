@@ -33,7 +33,7 @@ CREATE TABLE user_role (
     PRIMARY KEY (user_id, role_id)
 );
 
-CREATE TABLE permission_role (
+CREATE TABLE role_permission (
     role_id INTEGER NOT NULL REFERENCES role(id),
     permission_id INTEGER NOT NULL REFERENCES permission(id),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

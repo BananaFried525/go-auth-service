@@ -5,6 +5,6 @@ import (
 )
 
 type AuthUseCase interface {
-	GetAnonymousToken() (*entity.Auth, error)
+	GetAnonymousToken(sessionId string) (*entity.Auth, error)
 	VerifyToken(token string) error
 }

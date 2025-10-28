@@ -17,13 +17,38 @@ func NewRolePGRepository(db *sql.DB) repository.AuthRepository {
 	return &RolePGRepository{db: db}
 }
 
-func (r *RolePGRepository) GetRole(ctx context.Context, id int) (*model.RolePermission, error) {
-	query := fmt.Sprintf("SELECT * FROM role_permission WHERE role_id = %d", id)
+func (r *RolePGRepository) GetRole(ctx context.Context, id int) (*model.Role, error) {
+	query := fmt.Sprintf(`
+		select 
+			r.name, 
+			p.scope, 
+			p.action
+		from role r
+		left join role_permission rp 
+			on r.id = rp.role_id
+		left join permission p 
+			on rp.permission_id = p.id
+		where r.id = %d`, id)
 
-	row := r.db.QueryRowContext(ctx, query, id)
+	rows, err := r.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
 
-	rolePermission := &model.RolePermission{}
-	err := row.Scan(&rolePermission)
+	role := &model.Role{
+		Permission: make([]model.Permission, 0),
+	}
 
-	return rolePermission, err
+	for rows.Next() {
+		permission := &model.Permission{}
+		err := rows.Scan(&role.Name, &permission.Scope, &permission.Action)
+		if err != nil {
+			return nil, err
+		}
+
+		role.Permission = append(role.Permission, *permission)
+	}
+
+	return role, err
 }

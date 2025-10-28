@@ -7,5 +7,5 @@ import (
 )
 
 type AuthRepository interface {
-	GetRole(ctx context.Context, id int) (*model.RolePermission, error)
+	GetRole(ctx context.Context, id int) (*model.Role, error)
 }

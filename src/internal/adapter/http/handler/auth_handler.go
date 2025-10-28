@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"github.com/go_auth_service/src/internal/adapter/http/validate"
 	"github.com/go_auth_service/src/internal/usecase"
 	"github.com/gofiber/fiber/v2"
 )
@@ -18,10 +19,15 @@ func NewAuthHandler(authUseCase usecase.AuthUseCase) AuthHandler {
 }
 
 func (a *AuthHandlerImpl) GetAnonymousToken(c *fiber.Ctx) error {
-	auth, err := a.useCase.GetAnonymousToken()
+	request, err := validate.GetAnonymousToken(c)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(err.Error())
+	}
+
+	result, err := a.useCase.GetAnonymousToken(request.SessionId)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(err)
 	}
 
-	return c.Status(fiber.StatusOK).JSON(auth)
+	return c.Status(fiber.StatusOK).JSON(result)
 }
