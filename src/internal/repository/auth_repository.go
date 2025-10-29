@@ -6,6 +6,6 @@ import (
 	"github.com/go_auth_service/src/internal/infrastructure/model"
 )
 
-type AuthRepository interface {
+type RoleRepository interface {
 	GetRole(ctx context.Context, id int) (*model.Role, error)
 }

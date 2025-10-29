@@ -9,22 +9,36 @@ import (
 )
 
 type AuthUseCaseImpl struct {
-	authRepo repository.AuthRepository
+	txFactory repository.TxFactory
+	cacheRepo repository.CacheRepository
 }
 
-func NewAuthUseCase(authRepo repository.AuthRepository) AuthUseCase {
-	return &AuthUseCaseImpl{authRepo: authRepo}
+func NewAuthUseCase(txFactory repository.TxFactory, cacheRepo repository.CacheRepository) AuthUseCase {
+	return &AuthUseCaseImpl{txFactory: txFactory, cacheRepo: cacheRepo}
 }
 
 // GetAnonymousToken implements AuthUseCase.
 func (a *AuthUseCaseImpl) GetAnonymousToken(sessionId string) (*entity.Auth, error) {
 	ctx := context.Background()
-	role, err := a.authRepo.GetRole(ctx, 2)
+	tx, err := a.txFactory.New(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return &entity.Auth{Id: strconv.Itoa(role.ID), AccessToken: role.Name, Data: role}, nil
+	// Start transaction
+	var auth *entity.Auth
+	txError := func() error {
+		role, err := tx.RoleRepository().GetRole(ctx, 2)
+		if err != nil {
+			return err
+		}
+
+		auth = &entity.Auth{Id: strconv.Itoa(role.ID), AccessToken: role.Name, Data: role}
+		return nil
+	}()
+	// End transaction
+
+	return auth, tx.Done(txError)
 }
 
 // VerifyToken implements AuthUseCase.

@@ -11,10 +11,15 @@ import (
 
 type RolePGRepository struct {
 	db *sql.DB
+	tx *sql.Tx
 }
 
-func NewRolePGRepository(db *sql.DB) repository.AuthRepository {
+func NewRolePGRepository(db *sql.DB) repository.RoleRepository {
 	return &RolePGRepository{db: db}
+}
+
+func NewRolePGRepositoryTx(tx *sql.Tx) repository.RoleRepository {
+	return &RolePGRepository{tx: tx}
 }
 
 func (r *RolePGRepository) GetRole(ctx context.Context, id int) (*model.Role, error) {
@@ -30,7 +35,14 @@ func (r *RolePGRepository) GetRole(ctx context.Context, id int) (*model.Role, er
 			on rp.permission_id = p.id
 		where r.id = %d`, id)
 
-	rows, err := r.db.QueryContext(ctx, query)
+	var rows *sql.Rows
+	var err error
+	if r.tx != nil {
+		rows, err = r.tx.QueryContext(ctx, query)
+	} else {
+		rows, err = r.db.QueryContext(ctx, query)
+	}
+
 	if err != nil {
 		return nil, err
 	}

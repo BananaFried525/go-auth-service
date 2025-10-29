@@ -3,9 +3,9 @@ package database
 import (
 	"database/sql"
 	"fmt"
-	"log"
 	"os"
 
+	"github.com/gofiber/fiber/v2/log"
 	_ "github.com/lib/pq"
 )
 
@@ -32,7 +32,7 @@ func NewPostgreSQL() (*sql.DB, error) {
 		return nil, err
 	}
 
-	log.Println("✅ Connected to PostgreSQL successfully!")
+	log.Info("✅ Connected to PostgreSQL successfully!")
 	return db, nil
 }
 
