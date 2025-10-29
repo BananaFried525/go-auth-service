@@ -5,7 +5,6 @@ import (
 	"database/sql"
 
 	"github.com/go_auth_service/src/internal/repository"
-	"github.com/gofiber/fiber/v2/log"
 	"github.com/google/uuid"
 )
 
@@ -41,10 +40,8 @@ func (w *TxWork) RoleRepository() repository.RoleRepository {
 
 func (w *TxWork) Done(err error) error {
 	if err != nil {
-		log.Error("RollBack")
 		return w.tx.Rollback()
 	}
 
-	log.Info("Commit")
 	return w.tx.Commit()
 }

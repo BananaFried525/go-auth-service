@@ -1,6 +1,8 @@
 package redis
 
 import (
+	"context"
+
 	"github.com/go_auth_service/src/internal/repository"
 	"github.com/redis/go-redis/v9"
 )
@@ -24,5 +26,11 @@ func (c *CacheRepository) Get(key string) (string, error) {
 }
 
 func (c *CacheRepository) Set(key string, value string) error {
-	panic("unimplemented")
+	ctx := context.Background()
+	_, err := c.client.HSet(ctx, key, "data", value).Result()
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
